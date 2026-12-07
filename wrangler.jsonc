@@ -1,0 +1,11 @@
+{
+  "name": "raphael-pin-api",
+  "main": "index.js",
+  "compatibility_date": "2026-12-07",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "PEGA_AQUI_TU_DATABASE_ID"
+    }
+  ]
+}
