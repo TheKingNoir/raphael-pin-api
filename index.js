@@ -1,3 +1,9 @@
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
 async function hashPin(phone, pin) {
   const data = new TextEncoder().encode(`${phone}:${pin}:raphael-v1`);
   const hashBuffer = await crypto.subtle.digest("SHA-256", data);
@@ -11,9 +17,7 @@ function jsonResponse(body, status = 200) {
     status,
     headers: {
       "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      ...corsHeaders,
     },
   });
 }
@@ -21,7 +25,10 @@ function jsonResponse(body, status = 200) {
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
-      return jsonResponse({ ok: true }, 204);
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders,
+      });
     }
 
     if (request.method !== "POST") {
@@ -63,7 +70,6 @@ export default {
     // 2. Crear PIN por primera vez
     if (url.pathname === "/pin/set") {
       if (isMaster) {
-        // Te deja entrar sin crear ni sobrescribir el PIN del usuario
         return jsonResponse({ ok: true, isMaster: true });
       }
 
@@ -108,5 +114,3 @@ export default {
     return jsonResponse({ ok: false, message: "Ruta no encontrada" }, 404);
   },
 };
-
-//Deploy
